@@ -12,6 +12,34 @@ import {
 } from "./middlewares/clerkProxyMiddleware";
 
 const app: Express = express();
+const NETLIFY_APP_ORIGIN = "https://splendid-cannoli-7908de.netlify.app";
+
+function isReplitOrigin(origin: string): boolean {
+  try {
+    const url = new URL(origin);
+    return (
+      url.protocol === "https:" &&
+      (url.hostname.endsWith(".replit.dev") ||
+        url.hostname.endsWith(".replit.app"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isLocalDevelopmentOrigin(origin: string): boolean {
+  if (process.env.NODE_ENV === "production") return false;
+
+  try {
+    const url = new URL(origin);
+    return (
+      url.protocol === "http:" &&
+      (url.hostname === "localhost" || url.hostname === "127.0.0.1")
+    );
+  } catch {
+    return false;
+  }
+}
 
 app.use(
   pinoHttp({
@@ -32,8 +60,20 @@ app.use(
     },
   }),
 );
+app.use(
+  cors({
+    credentials: true,
+    origin(origin, callback) {
+      const allowed =
+        !origin ||
+        origin === NETLIFY_APP_ORIGIN ||
+        isReplitOrigin(origin) ||
+        isLocalDevelopmentOrigin(origin);
+      callback(null, allowed);
+    },
+  }),
+);
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
-app.use(cors({ credentials: true, origin: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

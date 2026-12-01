@@ -15,7 +15,7 @@ import {
   getListEventsQueryKey, getListMedicationsQueryKey, useCreateCaregiverInvitation,
   useCreateMedication, useDeactivateMedication, useGetDashboard, useGetProfile,
   useListCaregiverInvitations, useListEvents, useListMedications,
-  useRecordEvent, useRedeemCaregiverInvitation, useSaveProfile, useSyncEvents,
+  setAuthTokenGetter, setBaseUrl, useRecordEvent, useRedeemCaregiverInvitation, useSaveProfile, useSyncEvents,
   useUpdateCaregiverInvitation, useUpdateMedication,
 } from '@workspace/api-client-react';
 import type { Medication, MedicationEvent, Profile, ScheduleInput } from '@workspace/api-client-react';
@@ -28,6 +28,19 @@ const queryClient = new QueryClient();
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+setBaseUrl(import.meta.env.VITE_API_URL?.trim() || null);
+
+function MissingClerkConfiguration() {
+  return <main className="configuration-pending-screen">
+    <section className="configuration-pending-card" aria-labelledby="configuration-pending-title">
+      <div className="brand configuration-pending-brand" aria-label="MEDICAREM">
+        <span className="brand-mark"><img src={`${basePath}/logo.svg`} alt="" /></span>
+        <span>medicarem<span className="brand-period">.</span></span>
+      </div>
+      <h1 id="configuration-pending-title">Configuración pendiente: falta la clave de inicio de sesión</h1>
+    </section>
+  </main>;
+}
 
 function stripBase(path: string) {
   return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
@@ -499,6 +512,7 @@ function ClerkProviderWithRoutes() {
     }}
     routerPush={to => setLocation(stripBase(to))}
     routerReplace={to => setLocation(stripBase(to), { replace: true })}>
+    <ApiAuthTokenBridge />
     <QueryClientProvider client={queryClient}><ClerkCacheInvalidator /><EventRecorder />
       <ErrorBoundary><Switch>
         <Route path="/"><HomeRedirect /></Route>
@@ -514,8 +528,19 @@ function ClerkProviderWithRoutes() {
   </ClerkProvider>;
 }
 
+function ApiAuthTokenBridge() {
+  const { getToken } = useAuth();
+
+  useEffect(() => {
+    setAuthTokenGetter(() => getToken());
+    return () => setAuthTokenGetter(null);
+  }, [getToken]);
+
+  return null;
+}
+
 function App() {
-  if (!clerkPubKey) throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY in .env file');
+  if (!clerkPubKey) return <MissingClerkConfiguration />;
   return <WouterRouter base={basePath}><ClerkProviderWithRoutes /></WouterRouter>;
 }
 

@@ -37,30 +37,64 @@ function toError(value: unknown): Error {
 
 function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50 p-6">
-      <div className="max-w-lg w-full text-center">
-        <h1 className="text-xl font-semibold text-gray-900">
-          Something went wrong
+    <main
+      lang="es"
+      style={{
+        minHeight: '100vh',
+        display: 'grid',
+        placeItems: 'center',
+        padding: '24px',
+        background: '#f7f5ed',
+        color: '#213d39',
+        fontFamily: 'Arial, sans-serif',
+      }}
+    >
+      <section style={{ width: 'min(100%, 480px)', textAlign: 'center' }}>
+        <img
+          src="/logo.svg"
+          alt="MEDICAREM"
+          width="56"
+          height="56"
+          style={{ margin: '0 auto 20px', display: 'block' }}
+        />
+        <h1 style={{ margin: '0 0 12px', fontSize: '1.6rem' }}>
+          No pudimos cargar MEDICAREM
         </h1>
-        <p className="mt-2 text-sm text-gray-600">
-          This part of the app hit an error. The rest of the app is still
-          running.
+        <p style={{ margin: '0 0 22px', lineHeight: 1.6, color: '#53655f' }}>
+          Ocurrió un problema inesperado. Puedes volver a intentarlo.
         </p>
-        {/* Dev only: messages can carry API responses and other internals. */}
         {import.meta.env.DEV ? (
-          <pre className="mt-4 overflow-x-auto rounded bg-gray-100 p-3 text-left text-xs text-gray-800">
+          <pre
+            style={{
+              overflowX: 'auto',
+              padding: '12px',
+              borderRadius: '8px',
+              background: '#eeeae0',
+              textAlign: 'left',
+              fontSize: '0.75rem',
+            }}
+          >
             {error.message || String(error)}
           </pre>
         ) : null}
         <button
           type="button"
           onClick={resetError}
-          className="mt-4 rounded bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-700"
+          style={{
+            minHeight: '44px',
+            padding: '10px 18px',
+            border: 0,
+            borderRadius: '12px',
+            background: '#326d64',
+            color: '#fffdf6',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
         >
-          Try again
+          Volver a intentarlo
         </button>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
 
